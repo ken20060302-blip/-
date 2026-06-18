@@ -1193,6 +1193,202 @@ namespace DIP
             childForm.Show();
         }
 
+        // 1. 動態生成「設定放大參數」的視窗
+        private bool ShowZoomDialog(out double scale, out bool useNearest)
+        {
+            scale = 1.0;
+            useNearest = true;
+
+            Form prompt = new Form()
+            {
+                Width = 350,
+                Height = 220,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = "影像放大設定",
+                StartPosition = FormStartPosition.CenterScreen,
+                MaximizeBox = false
+            };
+
+            Label lblScale = new Label() { Left = 20, Top = 20, Width = 300, Text = "請輸入放大倍率 (例如 1.5 或 2.0):" };
+            TextBox txtScale = new TextBox() { Left = 20, Top = 45, Width = 290, Text = "2.0" };
+
+            Label lblMethod = new Label() { Left = 20, Top = 80, Width = 300, Text = "請選擇內插法 (Interpolation):" };
+            RadioButton rbNearest = new RadioButton() { Left = 20, Top = 105, Width = 140, Text = "最近鄰插值", Checked = true };
+            RadioButton rbBilinear = new RadioButton() { Left = 160, Top = 105, Width = 140, Text = "雙線性插值" };
+
+            Button btnOk = new Button() { Text = "確定", Left = 115, Width = 100, Top = 140, DialogResult = DialogResult.OK };
+
+            prompt.Controls.Add(lblScale); prompt.Controls.Add(txtScale);
+            prompt.Controls.Add(lblMethod); prompt.Controls.Add(rbNearest); prompt.Controls.Add(rbBilinear);
+            prompt.Controls.Add(btnOk);
+            prompt.AcceptButton = btnOk;
+
+            if (prompt.ShowDialog() == DialogResult.OK)
+            {
+                if (double.TryParse(txtScale.Text, out double s) && s > 0)
+                {
+                    scale = s;
+                    useNearest = rbNearest.Checked;
+                    return true;
+                }
+                else
+                {
+                    MessageBox.Show("請輸入大於 0 的有效數字！");
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // 2. 放大核心演算法 (支援 Nearest Neighbor 與 Bilinear)
+        private void 放大ToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MSForm currentForm = ActiveMdiChild as MSForm;
+            if (currentForm == null || currentForm.pBitmap == null) { MessageBox.Show("請先開啟一張圖片！"); return; }
+
+            // 呼叫設定視窗，取得倍率與方法
+            if (!ShowZoomDialog(out double scale, out bool useNearest)) return;
+            if (scale == 1.0) return; // 倍率是 1 就不用算了
+
+            int imgW = currentForm.pBitmap.Width;
+            int imgH = currentForm.pBitmap.Height;
+            int ByteDepth = 0; PixelFormat pixelFormat = new PixelFormat(); ColorPalette palette = null;
+            int[] f = dyn_bmp2array(currentForm.pBitmap, ref ByteDepth, ref pixelFormat, ref palette);
+
+            // 計算放大後的新畫布尺寸
+            int newW = (int)Math.Round(imgW * scale);
+            int newH = (int)Math.Round(imgH * scale);
+            int[] g = new int[newW * newH * ByteDepth];
+
+            unsafe
+            {
+                fixed (int* f0 = f) fixed (int* g0 = g)
+                {
+                    // 反向映射：走訪新畫布的每一個像素，去原圖找顏色
+                    for (int y = 0; y < newH; y++)
+                    {
+                        for (int x = 0; x < newW; x++)
+                        {
+                            // 推算對應回原圖的浮點數座標
+                            double srcX = x / scale;
+                            double srcY = y / scale;
+                            int dstIdx = (y * newW + x) * ByteDepth;
+
+                            // ==========================================
+                            // 方法 A：最近鄰插值 (Nearest Neighbor)
+                            // 直接四捨五入找最近的像素，速度快，但會有馬賽克邊緣
+                            // ==========================================
+                            if (useNearest)
+                            {
+                                int nx = (int)Math.Round(srcX);
+                                int ny = (int)Math.Round(srcY);
+
+                                // 確保不會超出邊界
+                                nx = Math.Max(0, Math.Min(nx, imgW - 1));
+                                ny = Math.Max(0, Math.Min(ny, imgH - 1));
+
+                                int srcIdx = (ny * imgW + nx) * ByteDepth;
+
+                                if (ByteDepth >= 3)
+                                {
+                                    g0[dstIdx + 0] = f0[srcIdx + 0]; // B
+                                    g0[dstIdx + 1] = f0[srcIdx + 1]; // G
+                                    g0[dstIdx + 2] = f0[srcIdx + 2]; // R
+                                    if (ByteDepth == 4) g0[dstIdx + 3] = f0[srcIdx + 3];
+                                }
+                                else if (ByteDepth == 1)
+                                {
+                                    g0[dstIdx] = f0[srcIdx];
+                                }
+                            }
+                            // ==========================================
+                            // 方法 B：雙線性插值 (Bilinear Interpolation)
+                            // 找出周圍 4 個像素做距離加權平均，邊緣平滑
+                            // ==========================================
+                            else
+                            {
+                                // 找出左上角的整數座標 (x1, y1)
+                                int x1 = (int)Math.Floor(srcX);
+                                int y1 = (int)Math.Floor(srcY);
+
+                                // 找出右下角的整數座標 (x2, y2)，並確保不超出邊界
+                                int x2 = Math.Min(x1 + 1, imgW - 1);
+                                int y2 = Math.Min(y1 + 1, imgH - 1);
+
+                                x1 = Math.Max(0, Math.Min(x1, imgW - 1));
+                                y1 = Math.Max(0, Math.Min(y1, imgH - 1));
+
+                                // 計算距離小數點 (用來當作權重)
+                                double dx = srcX - x1;
+                                double dy = srcY - y1;
+
+                                // 計算 4 個點的加權比例 (距離越近，權重越大)
+                                double w1 = (1 - dx) * (1 - dy); // 左上
+                                double w2 = dx * (1 - dy);       // 右上
+                                double w3 = (1 - dx) * dy;       // 左下
+                                double w4 = dx * dy;             // 右下
+
+                                // 取得 4 個點在 1D 陣列中的索引位置
+                                int idx1 = (y1 * imgW + x1) * ByteDepth;
+                                int idx2 = (y1 * imgW + x2) * ByteDepth;
+                                int idx3 = (y2 * imgW + x1) * ByteDepth;
+                                int idx4 = (y2 * imgW + x2) * ByteDepth;
+
+                                if (ByteDepth >= 3)
+                                {
+                                    for (int c = 0; c < 3; c++)
+                                    { // 針對 B, G, R 三個通道分別計算
+                                        double val = f0[idx1 + c] * w1 +
+                                                     f0[idx2 + c] * w2 +
+                                                     f0[idx3 + c] * w3 +
+                                                     f0[idx4 + c] * w4;
+                                        g0[dstIdx + c] = Math.Max(0, Math.Min(255, (int)Math.Round(val)));
+                                    }
+                                    if (ByteDepth == 4) g0[dstIdx + 3] = 255; // Alpha
+                                }
+                                else if (ByteDepth == 1)
+                                {
+                                    double val = f0[idx1] * w1 +
+                                                 f0[idx2] * w2 +
+                                                 f0[idx3] * w3 +
+                                                 f0[idx4] * w4;
+                                    g0[dstIdx] = Math.Max(0, Math.Min(255, (int)Math.Round(val)));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 顯示結果
+            Bitmap NpBitmap = dyn_array2bmp(g, newW, newH, ByteDepth, pixelFormat, palette);
+            MSForm childForm = new MSForm();
+            childForm.MdiParent = this;
+            childForm.pf1 = this.stStripLabel;
+            childForm.pBitmap = NpBitmap;
+
+            string methodStr = useNearest ? "最近鄰" : "雙線性";
+            childForm.Text = $"放大 {scale} 倍 ({methodStr})";
+            childForm.Show();
+
+            // 1. 讓子視窗的內部空間 (ClientSize) 跟新圖片一模一樣大
+            childForm.ClientSize = new Size(newW, newH);
+
+            // 2. 如果放大後的圖片比你的主程式視窗還要大，強制開啟卷軸功能
+            childForm.AutoScroll = true;
+
+            // (保險起見) 如果你的 MSForm 裡面有 PictureBox，確保它會自動撐開
+            if (childForm.Controls.Count > 0 && childForm.Controls[0] is PictureBox pb)
+            {
+                pb.SizeMode = PictureBoxSizeMode.AutoSize;
+            }
+
+            // 換成這兩行：
+            string currentZoomMethod = useNearest ? "最近鄰" : "雙線性";
+            childForm.Text = $"放大 {scale} 倍 ({currentZoomMethod})";
+            childForm.Show();
+        }
+
         // ==========================================
         // 3. 等化功能 (演算法 + 顯示新圖片與直方圖)
         // ==========================================

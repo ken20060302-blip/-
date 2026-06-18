@@ -47,6 +47,7 @@
             this.負片ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.亮度ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.對比ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.旋轉ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.ostu分割ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.gggToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.顯示ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -63,7 +64,7 @@
             this.線偵測ToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
             this.oFileDlg = new System.Windows.Forms.OpenFileDialog();
             this.saveFileDialog1 = new System.Windows.Forms.SaveFileDialog();
-            this.旋轉ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.放大ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.statusStrip1.SuspendLayout();
             this.menuStrip1.SuspendLayout();
             this.SuspendLayout();
@@ -126,7 +127,8 @@
             this.亮度ToolStripMenuItem,
             this.對比ToolStripMenuItem,
             this.旋轉ToolStripMenuItem,
-            this.ostu分割ToolStripMenuItem});
+            this.ostu分割ToolStripMenuItem,
+            this.放大ToolStripMenuItem});
             this.iPToolStripMenuItem.Name = "iPToolStripMenuItem";
             this.iPToolStripMenuItem.Size = new System.Drawing.Size(53, 24);
             this.iPToolStripMenuItem.Text = "基本";
@@ -230,6 +232,13 @@
             this.對比ToolStripMenuItem.Text = "對比";
             this.對比ToolStripMenuItem.Click += new System.EventHandler(this.對比ToolStripMenuItem_Click_1);
             // 
+            // 旋轉ToolStripMenuItem
+            // 
+            this.旋轉ToolStripMenuItem.Name = "旋轉ToolStripMenuItem";
+            this.旋轉ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.旋轉ToolStripMenuItem.Text = "旋轉";
+            this.旋轉ToolStripMenuItem.Click += new System.EventHandler(this.旋轉ToolStripMenuItem_Click);
+            // 
             // ostu分割ToolStripMenuItem
             // 
             this.ostu分割ToolStripMenuItem.Name = "ostu分割ToolStripMenuItem";
@@ -277,49 +286,49 @@
             // 平均ToolStripMenuItem
             // 
             this.平均ToolStripMenuItem.Name = "平均ToolStripMenuItem";
-            this.平均ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.平均ToolStripMenuItem.Size = new System.Drawing.Size(182, 26);
             this.平均ToolStripMenuItem.Text = "平均";
             this.平均ToolStripMenuItem.Click += new System.EventHandler(this.平均ToolStripMenuItem_Click);
             // 
             // 中值ToolStripMenuItem
             // 
             this.中值ToolStripMenuItem.Name = "中值ToolStripMenuItem";
-            this.中值ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.中值ToolStripMenuItem.Size = new System.Drawing.Size(182, 26);
             this.中值ToolStripMenuItem.Text = "中值";
             this.中值ToolStripMenuItem.Click += new System.EventHandler(this.中值ToolStripMenuItem_Click);
             // 
             // 高斯ToolStripMenuItem
             // 
             this.高斯ToolStripMenuItem.Name = "高斯ToolStripMenuItem";
-            this.高斯ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.高斯ToolStripMenuItem.Size = new System.Drawing.Size(182, 26);
             this.高斯ToolStripMenuItem.Text = "高斯";
             this.高斯ToolStripMenuItem.Click += new System.EventHandler(this.高斯ToolStripMenuItem_Click);
             // 
             // 銳化ToolStripMenuItem
             // 
             this.銳化ToolStripMenuItem.Name = "銳化ToolStripMenuItem";
-            this.銳化ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.銳化ToolStripMenuItem.Size = new System.Drawing.Size(182, 26);
             this.銳化ToolStripMenuItem.Text = "銳化";
             this.銳化ToolStripMenuItem.Click += new System.EventHandler(this.銳化ToolStripMenuItem_Click);
             // 
             // 拉普拉斯銳化ToolStripMenuItem
             // 
             this.拉普拉斯銳化ToolStripMenuItem.Name = "拉普拉斯銳化ToolStripMenuItem";
-            this.拉普拉斯銳化ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.拉普拉斯銳化ToolStripMenuItem.Size = new System.Drawing.Size(182, 26);
             this.拉普拉斯銳化ToolStripMenuItem.Text = "拉普拉斯銳化";
             this.拉普拉斯銳化ToolStripMenuItem.Click += new System.EventHandler(this.拉普拉斯銳化ToolStripMenuItem_Click);
             // 
             // prewittToolStripMenuItem
             // 
             this.prewittToolStripMenuItem.Name = "prewittToolStripMenuItem";
-            this.prewittToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.prewittToolStripMenuItem.Size = new System.Drawing.Size(182, 26);
             this.prewittToolStripMenuItem.Text = "Prewitt";
             this.prewittToolStripMenuItem.Click += new System.EventHandler(this.prewittToolStripMenuItem_Click);
             // 
             // sobelToolStripMenuItem
             // 
             this.sobelToolStripMenuItem.Name = "sobelToolStripMenuItem";
-            this.sobelToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.sobelToolStripMenuItem.Size = new System.Drawing.Size(182, 26);
             this.sobelToolStripMenuItem.Text = "Sobel";
             this.sobelToolStripMenuItem.Click += new System.EventHandler(this.sobelToolStripMenuItem_Click);
             // 
@@ -342,12 +351,12 @@
             // 
             this.oFileDlg.FileName = "openFileDialog1";
             // 
-            // 旋轉ToolStripMenuItem
+            // 放大ToolStripMenuItem
             // 
-            this.旋轉ToolStripMenuItem.Name = "旋轉ToolStripMenuItem";
-            this.旋轉ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
-            this.旋轉ToolStripMenuItem.Text = "旋轉";
-            this.旋轉ToolStripMenuItem.Click += new System.EventHandler(this.旋轉ToolStripMenuItem_Click);
+            this.放大ToolStripMenuItem.Name = "放大ToolStripMenuItem";
+            this.放大ToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            this.放大ToolStripMenuItem.Text = "放大";
+            this.放大ToolStripMenuItem.Click += new System.EventHandler(this.放大ToolStripMenuItem_Click);
             // 
             // DIPSample
             // 
@@ -411,5 +420,6 @@
         private System.Windows.Forms.ToolStripMenuItem 線偵測ToolStripMenuItem1;
         private System.Windows.Forms.ToolStripMenuItem ostu分割ToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem 旋轉ToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem 放大ToolStripMenuItem;
     }
 }
